@@ -39,14 +39,15 @@ public class Sensor {
 		}
 	}
 	
-	// a szenzorról egy adott pillanatban leolvasható adat
+	// a szenzorról egy adott pillanatban leolvasható adat, méréshatáron túli érték esetén null
 	[NotMapped]
-	public int Data {
+	public int? Data {
 		get;
 		// ReSharper disable once PropertyCanBeMadeInitOnly.Global
 		set {
 			if (value < MeasurementRanges[Type].Item1 || value > MeasurementRanges[Type].Item2) {
-				// eseménykezelés méréshatáron túli érték esetén
+				//todo: eseménykezelés: a felhasználó értesítése a méréshatárt meghaladó értékekről
+				field = null;
 			}
 			field = value;
 		}
@@ -69,5 +70,5 @@ public class Measurement {
 	public required DateTime Time { get; init; }
 	
 	[Column("data")]
-	public int? Data { get; init; }
+	public int? Reading { get; init; }
 }

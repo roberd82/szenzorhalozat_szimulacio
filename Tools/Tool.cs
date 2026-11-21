@@ -19,7 +19,7 @@ public static class Tool {
 		var p = typeof(T).GetProperty(propertyName);
 		if (p is null)
 			throw new ArgumentException("A megadott nevű tulajdonság nem létezik!");
-		if (p.PropertyType != typeof(int))
+		if (p.PropertyType != typeof(int) && p.PropertyType != typeof(int?))
 			throw new NotSupportedException("A megadott nevű tulajdonság nem int típusú!");
 		if (!p.CanWrite)
 			throw new InvalidOperationException("A megadott nevű tulajdonság nem írható!");

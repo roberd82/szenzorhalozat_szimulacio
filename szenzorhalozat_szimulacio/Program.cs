@@ -4,7 +4,7 @@ using Tools;
 using szenzorhalozat_szimulacio;
 
 const int szenzorokSzama = 6;
-const double abnormalitasiFok = 0.15;	// esélye a méréshatáron kívüli adatoknak
+const int abnormalitasiTartomany = 10;	// mennyivel térhetnek el a generált adatok a méréshatártól
 
 using (var db = new SensorDdContext()) {
 	db.Database.EnsureCreated();
@@ -19,21 +19,23 @@ using (var db = new SensorDdContext()) {
 }
 
 // szenzortípusok definiálása
-Sensor.MeasurementRanges.Add("hőmérséklet", (0, 100));	// víz hőmérséklete
-Sensor.MeasurementRanges.Add("vízszint", (0, 500));		// folyó vízszintje (max 500m)
-Sensor.MeasurementRanges.Add("sebesség", (0, 10));		// folyó folyási sebessége (m/s)
-Sensor.MeasurementRanges.Add("tisztaság", (0, 100));	// 0-100%
+Sensor.MeasurementRanges.Add("hőmérséklet (C°)", (0, 100));	// folyóvíz hőmérséklete
+Sensor.MeasurementRanges.Add("vízszint (m)", (0, 500));		// folyó vízszintje (max 500m)
+Sensor.MeasurementRanges.Add("sebesség (m/s)", (0, 10));	// folyó folyási sebessége (m/s)
+Sensor.MeasurementRanges.Add("tisztaság (%)", (0, 100));	// folyó tisztasága 0-100%
 
 // szenzorok létrehozása
 using (var db = new SensorDdContext()) {
 	var szenzorTipusok = Sensor.MeasurementRanges.Keys.ToArray();
 	for (var i = 0; i < szenzorokSzama; i++) {
 		db.Sensor.Add(new Sensor {
-			Id = i + 1,
-			Type = szenzorTipusok[i % szenzorTipusok.Length]
+			Id = i + 1,		// adatbázisokban általában 1-től kezdik az indexelést
+			Type = szenzorTipusok[i % szenzorTipusok.Length]	// váltakozó típusok
 		});
 	}
 	db.SaveChanges();
+	
+	//todo: LINQ 1: létrehozott szenzorok adatainak lekérése és megjelenítése
 }
 
 while (true) {
@@ -46,7 +48,7 @@ while (true) {
 	foreach (var sensor in db.Sensor.ToList()) {
 		var min = Sensor.MeasurementRanges[sensor.Type].Item1;
 		var max = Sensor.MeasurementRanges[sensor.Type].Item2;
-		Tool.GenerateIntData(sensor, "Data", (int)Math.Truncate(min - abnormalitasiFok * min), (int)Math.Truncate(max + abnormalitasiFok * max));
+		Tool.GenerateIntData(sensor, "Data", min - abnormalitasiTartomany, max - abnormalitasiTartomany);
 	}
 
 	// mérési adatok leolvasása
@@ -56,12 +58,15 @@ while (true) {
 			Id = ++i,
 			SensorId = sensor,
 			Time = DateTime.Now,
-			Data = sensor.Data
+			Reading = sensor.Data
 		});
 	}
-	
 	db.SaveChanges();
+	
+	//todo: LINQ 2: ebben a körben leolvasott adatok lekérdezése és megjelenítése (két tábla JOIN-olva SensorId mentén)
 }
+
+//todo: LINQ 3: méréshatárokat túllépő mérések lekérdezése és megjelenítése (két tábla JOIN-olva SensorId mentén)
 
 string GetNextBackupFilename(string tableName) {
 	var filename = tableName + "_backup";
