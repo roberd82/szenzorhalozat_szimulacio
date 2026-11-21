@@ -69,6 +69,6 @@ public class Measurement {
 	[Column("time")]
 	public required DateTime Time { get; init; }
 	
-	[Column("data")]
+	[Column("reading")]
 	public int? Reading { get; init; }
 }
