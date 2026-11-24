@@ -23,11 +23,13 @@ A connection string környezeti változóként van megadva a programnak:
 CONNECTION_STRING="server=roberd.me;port=3306;database=szenzorhalozat;user=szenzor;password=<szenzor_secret_here>"
 ```
 ## Az adatszerkezet
-Az `szenzorhalozat` adatbázis táblái az EntityFramework code first stratégiájával vannak kezelve, a használt NuGet package-ek (a projekt .NET 10-et használ):
+Az `szenzorhalozat` adatbázis táblái az EntityFramework code first stratégiájával vannak kezelve.
+
+A használt NuGet package-ek (a projekt .NET 10-et használ):
 - Microsoft.EntityFrameworkCore (10.0.15)
 - MySql.EntityFrameworkCore (10.0.12)
 
-Az adatbázis a `Sensor` és a `Measurement` táblákból állnak, mindkettőhöz tartozik egy-egy C# class:
+Az adatbázis a `Sensor` és a `Measurement` táblákból áll, mindkettőhöz tartozik egy-egy C# class:
 
 ### Sensor
 - Id (int): a szenzor egyedi azonosítója
