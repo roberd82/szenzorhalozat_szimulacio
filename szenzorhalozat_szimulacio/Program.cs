@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Tools;
+using System.LINQ;
 
 using szenzorhalozat_szimulacio;
 
@@ -35,7 +36,14 @@ using (var db = new SensorDdContext()) {
 	}
 	db.SaveChanges();
 	
-	//todo: LINQ 1: létrehozott szenzorok adatainak lekérése és megjelenítése
+	//LINQ 1: létrehozott szenzorok adatainak lekérése és megjelenítése
+	var szenzorLista = db.Sensor.OrderBy(s => s.Id).Select(s => new {s.Id, s.Type}).ToList();
+	Console.WriteLine("Létrehozott szenzorok:");
+	foreach (var szenzor in szenzorLista)
+	{
+		Console.WriteLine($"Szenzor #{szenzor.Id}: {szenzor.Type}");
+	}
+	Console.WriteLine();
 }
 
 while (true) {
@@ -46,13 +54,16 @@ while (true) {
 	// mérési adatok random generálása
 	using var db = new SensorDdContext();
 	foreach (var sensor in db.Sensor.ToList()) {
+		sensor.MeasurementOutOfRange += (s, value, message) => Console.WriteLine(message);
+
 		var min = Sensor.MeasurementRanges[sensor.Type].Item1;
 		var max = Sensor.MeasurementRanges[sensor.Type].Item2;
-		Tool.GenerateIntData(sensor, "Data", min - abnormalitasiTartomany, max - abnormalitasiTartomany);
+		Tool.GenerateIntData(sensor, "Data", min - abnormalitasiTartomany, max + abnormalitasiTartomany);
 	}
 
 	// mérési adatok leolvasása
 	var i = db.Measurement.Count();
+	var elozoMeresekSzama = i;
 	foreach (var sensor in db.Sensor.ToList()) {
 		db.Measurement.Add(new Measurement {
 			Id = ++i,
@@ -63,10 +74,41 @@ while (true) {
 	}
 	db.SaveChanges();
 	
-	//todo: LINQ 2: ebben a körben leolvasott adatok lekérdezése és megjelenítése (két tábla JOIN-olva SensorId mentén)
-}
+	//LINQ 2: ebben a körben leolvasott adatok lekérdezése és megjelenítése (két tábla JOIN-olva SensorId mentén)
+	var aktualisKor = 
+	   (from m in db.Measurement
+		join s in db.Sensor on m.SensorKey equals s.Id
+		where m.Id > elozoMeresekSzama
+		select new {MeresId = m.Id, SzenzorId = s.Id, s.Type, m.Time, m.Reading}).ToList();
 
-//todo: LINQ 3: méréshatárokat túllépő mérések lekérdezése és megjelenítése (két tábla JOIN-olva SensorId mentén)
+	foreach (var ertek in aktualisKor)
+	{
+		Console.WriteLine($"{ertek.Time}: MérésID: {ertek.MeresId}, SzenzorID: {ertek.SzenzorId}, {ertek.Type}: {ertek.Reading}");
+	}
+}
+Console.WriteLine();
+
+//LINQ 3: méréshatárokat túllépő mérések lekérdezése és megjelenítése (két tábla JOIN-olva SensorId mentén)
+using (var db = new SensorDdContext())
+{
+	var meresek = (
+		from m in db.Measurement
+		join s in db.Sensor on m.SensorKey equals s.Id
+		select new {MeresId = m.Id, SzenzorId = s.Id, s.Type, m.Time, m.Reading}).ToList();
+		
+
+	var tartomanyonKivuli = 
+	   (from meres in meresek
+	   let tartomany = Sensor.MeasurementRanges[meres.Type]
+	   where meres.Reading < tartomany.Item1 || meres.Reading > tartomany.Item2
+	   select meres).ToList();
+
+	Console.WriteLine("Tartományon kívüli: ");
+	foreach (var ertek in tartomanyonKivuli)
+	{
+		Console.WriteLine($"{ertek.Time}: MérésID: {ertek.MeresId}, SzenzorID: {ertek.SzenzorId}, {ertek.Type}: {ertek.Reading}");
+	}
+}
 
 string GetNextBackupFilename(string tableName) {
 	var filename = tableName + "_backup";

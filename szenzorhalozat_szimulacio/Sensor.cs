@@ -18,11 +18,15 @@ public class SensorDdContext : DbContext {
 	}
 }
 
+public delegate void OutOfRangeHandler(Sensor sensor, int value, string message);
+
 public class Sensor {
 	// a lehetséges szenzortípusok listája a méréshatárukkal
 	// "név": (min, max)
 	public static Dictionary<string, (int, int)> MeasurementRanges { get; set; } = [];
 	
+	public event OutOfRangeHandler? MeasurementOutOfRange;
+
 	// a szenzor azonosítója
 	// primary key, nem auto_increment
 	[Key] [Column("id")] [DatabaseGenerated(DatabaseGeneratedOption.None)]
@@ -46,8 +50,11 @@ public class Sensor {
 		// ReSharper disable once PropertyCanBeMadeInitOnly.Global
 		set {
 			if (value < MeasurementRanges[Type].Item1 || value > MeasurementRanges[Type].Item2) {
-				//todo: eseménykezelés: a felhasználó értesítése a méréshatárt meghaladó értékekről
+				//eseménykezelés: a felhasználó értesítése a méréshatárt meghaladó értékekről
+				var message = $"A {Type} típusú #{Id} azonosítójú szenzor mérése kívül esik a megendegett tartományon.";
+				MeasurementOutOfRange?.Invoke(this, value.Value, message);
 				field = null;
+				return;
 			}
 			field = value;
 		}
