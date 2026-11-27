@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Tools;
-using System.LINQ;
+using System.Linq;
 
 using szenzorhalozat_szimulacio;
 
@@ -43,11 +43,11 @@ using (var db = new SensorDdContext()) {
 	{
 		Console.WriteLine($"Szenzor #{szenzor.Id}: {szenzor.Type}");
 	}
-	Console.WriteLine();
 }
 
 while (true) {
-	Console.WriteLine("Nyomj entert a szenzorok adatainak leolvasásához: ");
+    Console.WriteLine();
+	Console.Write("Nyomj entert a szenzorok adatainak leolvasásához: ");
 	if (Console.ReadLine() == "end") {
 		break;
 	}
@@ -76,14 +76,15 @@ while (true) {
 	
 	//LINQ 2: ebben a körben leolvasott adatok lekérdezése és megjelenítése (két tábla JOIN-olva SensorId mentén)
 	var aktualisKor = 
-	   (from m in db.Measurement
-		join s in db.Sensor on m.SensorKey equals s.Id
+	   (from m in db.Measurement.ToList()
+		join s in db.Sensor.ToList() on m.SensorKey equals s.Id
 		where m.Id > elozoMeresekSzama
 		select new {MeresId = m.Id, SzenzorId = s.Id, s.Type, m.Time, m.Reading}).ToList();
 
 	foreach (var ertek in aktualisKor)
 	{
-		Console.WriteLine($"{ertek.Time}: MérésID: {ertek.MeresId}, SzenzorID: {ertek.SzenzorId}, {ertek.Type}: {ertek.Reading}");
+		Console.WriteLine($"{ertek.Time}: MérésID: {ertek.MeresId}, SzenzorID: {ertek.SzenzorId}, {ertek.Type}: {ertek.Reading}" +
+			$"{(ertek.Reading.HasValue && ertek.Type.Contains("hő") ? $" ({Tool.Convert(ertek.Reading, e => e * 9.0 / 5.0 + 32)} F)" : "")}");
 	}
 }
 Console.WriteLine();
@@ -91,22 +92,18 @@ Console.WriteLine();
 //LINQ 3: méréshatárokat túllépő mérések lekérdezése és megjelenítése (két tábla JOIN-olva SensorId mentén)
 using (var db = new SensorDdContext())
 {
-	var meresek = (
-		from m in db.Measurement
-		join s in db.Sensor on m.SensorKey equals s.Id
-		select new {MeresId = m.Id, SzenzorId = s.Id, s.Type, m.Time, m.Reading}).ToList();
-		
-
 	var tartomanyonKivuli = 
-	   (from meres in meresek
+	   (from meres in (from m in db.Measurement.ToList()
+                       join s in db.Sensor.ToList() on m.SensorKey equals s.Id
+                       select new { MeresId = m.Id, SzenzorId = s.Id, s.Type, m.Time, m.Reading }).ToList()
 	   let tartomany = Sensor.MeasurementRanges[meres.Type]
-	   where meres.Reading < tartomany.Item1 || meres.Reading > tartomany.Item2
+	   where meres.Reading is null
 	   select meres).ToList();
 
 	Console.WriteLine("Tartományon kívüli: ");
 	foreach (var ertek in tartomanyonKivuli)
 	{
-		Console.WriteLine($"{ertek.Time}: MérésID: {ertek.MeresId}, SzenzorID: {ertek.SzenzorId}, {ertek.Type}: {ertek.Reading}");
+		Console.WriteLine($"{ertek.Time} MérésID: {ertek.MeresId}, SzenzorID: {ertek.SzenzorId}, {ertek.Type}");
 	}
 }
 

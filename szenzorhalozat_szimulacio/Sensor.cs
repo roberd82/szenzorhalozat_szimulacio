@@ -21,9 +21,9 @@ public class SensorDdContext : DbContext {
 public delegate void OutOfRangeHandler(Sensor sensor, int value, string message);
 
 public class Sensor {
-	// a lehetséges szenzortípusok listája a méréshatárukkal
-	// "név": (min, max)
-	public static Dictionary<string, (int, int)> MeasurementRanges { get; set; } = [];
+    // a lehetséges szenzortípusok listája a méréshatárukkal
+    // "név": (min, max)
+    public static Dictionary<string, (int, int)> MeasurementRanges { get; set; } = [];
 	
 	public event OutOfRangeHandler? MeasurementOutOfRange;
 
@@ -51,10 +51,12 @@ public class Sensor {
 		set {
 			if (value < MeasurementRanges[Type].Item1 || value > MeasurementRanges[Type].Item2) {
 				//eseménykezelés: a felhasználó értesítése a méréshatárt meghaladó értékekről
+				Console.ForegroundColor = ConsoleColor.Red;
 				var message = $"A {Type} típusú #{Id} azonosítójú szenzor mérése kívül esik a megendegett tartományon.";
 				MeasurementOutOfRange?.Invoke(this, value.Value, message);
 				field = null;
-				return;
+                Console.ForegroundColor = ConsoleColor.White;
+                return;
 			}
 			field = value;
 		}

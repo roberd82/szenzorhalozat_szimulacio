@@ -7,9 +7,14 @@ public static class Tool {
 		Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
 		WriteIndented = true
 	};
-	
-	// a kapott objektum string-ként megkapott nevű property-jére rátesz egy random int értéket
-	public static void GenerateIntData<T>(T t, string propertyName, int? min = null, int? max = null) {
+
+    public static double? Convert(double? ertek, Func<double, double> keplet)
+    {
+        return ertek.HasValue ? keplet(ertek.Value) : null;
+    }
+
+    // a kapott objektum string-ként megkapott nevű property-jére rátesz egy random int értéket
+    public static void GenerateIntData<T>(T t, string propertyName, int? min = null, int? max = null) {
 		min ??= int.MinValue;
 		max ??= int.MaxValue;
 		
