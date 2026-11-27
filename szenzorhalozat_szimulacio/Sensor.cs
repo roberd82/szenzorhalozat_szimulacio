@@ -44,7 +44,7 @@ public class Sensor {
 	}
 	
 	// a szenzorról egy adott pillanatban leolvasható adat, méréshatáron túli érték esetén null
-	[NotMapped]
+	[NotMapped] [JsonIgnore]
 	public int? Data {
 		get;
 		// ReSharper disable once PropertyCanBeMadeInitOnly.Global
@@ -55,7 +55,7 @@ public class Sensor {
 				var message = $"A {Type} típusú #{Id} azonosítójú szenzor mérése kívül esik a megendegett tartományon.";
 				MeasurementOutOfRange?.Invoke(this, value.Value, message);
 				field = null;
-                Console.ForegroundColor = ConsoleColor.White;
+				Console.ResetColor();
                 return;
 			}
 			field = value;

@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Tools;
-using System.Linq;
 
 using szenzorhalozat_szimulacio;
 
@@ -83,8 +82,8 @@ while (true) {
 
 	foreach (var ertek in aktualisKor)
 	{
-		Console.WriteLine($"{ertek.Time}: MérésID: {ertek.MeresId}, SzenzorID: {ertek.SzenzorId}, {ertek.Type}: {ertek.Reading}" +
-			$"{(ertek.Reading.HasValue && ertek.Type.Contains("hő") ? $" ({Tool.Convert(ertek.Reading, e => e * 9.0 / 5.0 + 32)} F)" : "")}");
+		Console.WriteLine($"{ertek.Time}: MérésID: {ertek.MeresId}, SzenzorID: {ertek.SzenzorId}, {ertek.Type}: {(ertek.Reading.HasValue ? ertek.Reading.Value : "hiba")}" +
+			$"{(ertek.Reading.HasValue && ertek.Type.Contains("C°") ? $" ({Tool.Convert(ertek.Reading, e => e * 9.0 / 5.0 + 32)} F°)" : "")}");
 	}
 }
 Console.WriteLine();
